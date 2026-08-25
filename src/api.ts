@@ -35,10 +35,14 @@ export async function getProducts(): Promise<Product[]> {
 export async function reserveProduct(
   id: number,
   quantity: number,
+  idempotencyKey: string,
 ): Promise<Product> {
   const response = await fetch(`/api/products/${id}/reserve`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idempotencyKey,
+    },
     body: JSON.stringify({ quantity }),
   })
   if (!response.ok) {

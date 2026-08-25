@@ -30,14 +30,17 @@ describe('products api', () => {
       }),
     )
 
-    await expect(reserveProduct(1, 2)).resolves.toEqual({
+    await expect(reserveProduct(1, 2, 'key-1')).resolves.toEqual({
       id: 1,
       name: 'Laptop Lenovo',
       quantity: 3,
     })
     expect(fetch).toHaveBeenCalledWith('/api/products/1/reserve', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'key-1',
+      },
       body: JSON.stringify({ quantity: 2 }),
     })
   })
@@ -54,7 +57,7 @@ describe('products api', () => {
       }),
     )
 
-    await expect(reserveProduct(1, 6)).rejects.toThrow(
+    await expect(reserveProduct(1, 6, 'key-err')).rejects.toThrow(
       'Stock insuffisant pour cette réservation.',
     )
   })

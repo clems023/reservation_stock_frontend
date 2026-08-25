@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError, getProducts, reserveProduct, type Product } from './api'
 import { Snackbar } from './Snackbar'
 import './App.css'
@@ -22,6 +22,7 @@ function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [pendingId, setPendingId] = useState<number | null>(null)
+  const inFlightKeys = useRef<Record<number, string>>({})
 
   useEffect(() => {
     let cancelled = false
@@ -63,11 +64,21 @@ function App() {
       return
     }
 
+    if (inFlightKeys.current[product.id]) {
+      return
+    }
+
+    const idempotencyKey = crypto.randomUUID()
+    inFlightKeys.current[product.id] = idempotencyKey
     setPendingId(product.id)
     setFeedback(null)
 
     try {
-      const updated = await reserveProduct(product.id, quantity)
+      const updated = await reserveProduct(
+        product.id,
+        quantity,
+        idempotencyKey,
+      )
       setProducts((current) =>
         current.map((item) => (item.id === updated.id ? updated : item)),
       )
@@ -82,6 +93,7 @@ function App() {
           : 'La réservation a échoué. Réessayez.'
       setFeedback({ type: 'error', message })
     } finally {
+      delete inFlightKeys.current[product.id]
       setPendingId(null)
     }
   }

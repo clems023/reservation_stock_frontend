@@ -8,3 +8,11 @@ npm run dev
 ```
 
 L'app est disponible sur [http://localhost:5173](http://localhost:5173).
+
+Chaque clic sur Réserver envoie un en-tête `Idempotency-Key` (UUID). Un double clic sur le même produit réutilise la tentative en cours au lieu d'ouvrir une deuxième réservation.
+
+Les succès et erreurs s'affichent en snackbar en haut à droite, fermable.
+
+```bash
+npm test
+```
