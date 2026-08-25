@@ -2,6 +2,8 @@
 
 Interface React de réservation de stock. L'API NestJS tourne sur `http://localhost:3000`.
 
+Backend : https://github.com/clems023/reservation_stock_backend
+
 ```bash
 npm install
 npm run dev
